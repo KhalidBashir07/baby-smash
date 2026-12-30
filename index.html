@@ -1,0 +1,267 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, user-scalable=no">
+<title>Baby Smash</title>
+<meta name="claude:search" content="A simple full-screen game for babies and toddlers. Any key, click or tap pops up a random letter, shape, color splat or emoji with a bounce, confetti, a pop sound and a voice that names it. A start page chooses what pops up and turns voice and sounds on or off. Also known as a keyboard smash or tap-and-pop game.">
+<link rel="icon" href="assets/emoji/balloon.svg">
+<link rel="stylesheet" href="assets/font.css">
+<style>
+* { box-sizing: border-box; }
+html, body { margin: 0; height: 100%; overflow: hidden; touch-action: none; overscroll-behavior: none;
+  user-select: none; -webkit-user-select: none; font-family: Fredoka, "Segoe UI", sans-serif; color: #3b3355; }
+body { background: #fff6e0; transition: background-color 2s ease; }
+#stage { position: fixed; inset: 0; overflow: hidden; }
+
+.item { position: absolute; width: var(--s); height: var(--s); margin: calc(var(--s) / -2) 0 0 calc(var(--s) / -2); pointer-events: none; }
+.pop { width: 100%; height: 100%; animation: pop .6s cubic-bezier(.3, 1.5, .5, 1) both; }
+.move { width: 100%; height: 100%; display: grid; place-items: center; animation: 1.6s ease-in-out .5s infinite alternate; }
+.wiggle { animation-name: wiggle; } .float { animation-name: float; } .swell { animation-name: swell; }
+.spin { animation: spin 1.2s ease-in-out .5s 1; }
+.pop, .move { will-change: transform; } /* draw once, then only move it: stays smooth while mashing */
+.move > * { width: 100%; height: 100%; display: block; overflow: visible; }
+.letter { font-size: 180px; font-weight: 700; paint-order: stroke; stroke: #fff; stroke-width: 14px; stroke-linejoin: round; }
+.bye .pop { animation: bye .45s ease-in forwards; }
+@keyframes pop { 0% { transform: scale(0); } 55% { transform: scale(1.18); } 78% { transform: scale(.94); } 100% { transform: scale(1); } }
+@keyframes bye { 30% { transform: scale(1.12); opacity: 1; } 100% { transform: scale(.2); opacity: 0; } }
+@keyframes wiggle { from { transform: rotate(-9deg); } to { transform: rotate(9deg); } }
+@keyframes float { from { transform: translateY(5%); } to { transform: translateY(-9%); } }
+@keyframes swell { from { transform: scale(.94); } to { transform: scale(1.07); } }
+@keyframes spin { to { transform: rotate(360deg); } }
+@media (prefers-reduced-motion: reduce) { .move { animation: none !important; } }
+
+#start { position: fixed; inset: 0; z-index: 200; display: flex; flex-direction: column; align-items: center; justify-content: center; justify-content: safe center; overflow: auto; touch-action: pan-y;
+  gap: clamp(10px, 3vh, 28px); padding: 20px; text-align: center; background: #fff6e0; }
+#start[hidden] { display: none; }
+h1 { margin: 0; font-size: clamp(48px, 11vmin, 120px); font-weight: 700; line-height: 1; }
+#play { font: 600 clamp(32px, 6vmin, 56px) Fredoka, sans-serif; padding: .35em 1.5em .4em; border: 0; border-radius: 99px;
+  color: #fff; background: #c92f5c; cursor: pointer; }
+#play:hover { background: #ad2049; }
+.opts { display: flex; gap: 12px; flex-wrap: wrap; justify-content: center; }
+.opts label { display: flex; align-items: center; gap: 10px; font-size: 20px; font-weight: 500; padding: 10px 18px; background: #fff; border-radius: 99px; cursor: pointer; }
+.opts legend { padding: 0; margin: 0 auto 10px; font-size: 20px; font-weight: 600; }
+fieldset.opts { border: 0; margin: 0; padding: 0; }
+.opts svg, .opts img { width: 32px; height: 32px; overflow: visible; }
+.opts label:has(:disabled) { cursor: default; }
+.opts input { width: 22px; height: 22px; accent-color: #c92f5c; }
+:focus-visible { outline: 4px solid #3b3355; outline-offset: 3px; }
+#help { margin: 0; font-size: 18px; line-height: 1.45; max-width: 34em; }
+</style>
+</head>
+<body>
+<div id="stage" aria-hidden="true"></div>
+<main id="start">
+  <h1>Baby Smash</h1>
+  <button id="play">Play</button>
+  <fieldset class="opts">
+    <legend>What pops up</legend>
+    <label><input type="checkbox" id="letter" checked> <svg viewBox="0 0 200 200" aria-hidden="true"><text x="100" y="172" text-anchor="middle" font-size="200" font-weight="700" fill="#2b7de9">A</text></svg> Letters</label>
+    <label><input type="checkbox" id="shape" checked> <svg viewBox="0 0 200 200" aria-hidden="true"><path fill="#ff8a1f" d="M100 12 127 70 190 78 143 121 156 184 100 152 44 184 57 121 10 78 73 70Z"/></svg> Shapes</label>
+    <label><input type="checkbox" id="color" checked> <svg viewBox="0 0 200 200" aria-hidden="true"><circle cx="70" cy="72" r="58" fill="#e5323b"/><circle cx="134" cy="80" r="54" fill="#ffd21f"/><circle cx="98" cy="136" r="56" fill="#35b04a"/></svg> Colors</label>
+    <label><input type="checkbox" id="emoji" checked> <img src="assets/emoji/dog.svg" alt=""> Emoji</label>
+  </fieldset>
+  <div class="opts">
+    <label><input type="checkbox" id="voice" checked> Voice</label>
+    <label><input type="checkbox" id="sound" checked> Pop sounds</label>
+  </div>
+  <p id="help">Grown-ups: to leave the game, hold <b>Esc</b> for two seconds.</p>
+</main>
+<script src="assets/confetti.js"></script>
+<script src="assets/sounds.js"></script>
+<script>
+'use strict';
+const MAX_ITEMS = 15, LIFE_MS = 8000;
+const EMOJI = ['dog','cat','cow','pig','lion','tiger','bear','panda','monkey','bunny','frog','elephant','duck','chick','penguin','owl',
+  'fish','whale','turtle','butterfly','ladybug','bee','unicorn','horse','apple','banana','strawberry','grapes','watermelon','carrot',
+  'cookie','cake','ice-cream','car','bus','fire-truck','train','airplane','rocket','boat','sun','moon','rainbow','flower','tree',
+  'balloon','teddy-bear','ball','house','happy'];
+// name: [strong color, soft background]
+const COLORS = { red: ['#e5323b','#ffe1e0'], orange: ['#ff8a1f','#ffe9d1'], yellow: ['#ffd21f','#fff7cc'], green: ['#35b04a','#dff5df'],
+  blue: ['#2b7de9','#dcebff'], purple: ['#8a4bd6','#ecdfff'], pink: ['#ff6fae','#ffe3f0'], brown: ['#94592f','#f3e4d6'] };
+const SHAPES = {
+  circle: '<circle cx="100" cy="100" r="84"/>',
+  square: '<rect x="24" y="24" width="152" height="152" rx="14"/>',
+  triangle: '<path d="M100 20 186 172H14Z"/>',
+  star: '<path d="M100 12 127 70 190 78 143 121 156 184 100 152 44 184 57 121 10 78 73 70Z"/>',
+  heart: '<path d="M100 182C20 128 10 88 18 60 30 20 80 16 100 56 120 16 170 20 182 60 190 88 180 128 100 182Z"/>',
+  diamond: '<path d="M100 10 172 100 100 190 28 100Z"/>',
+  oval: '<ellipse cx="100" cy="100" rx="92" ry="60"/>',
+  rectangle: '<rect x="8" y="48" width="184" height="104" rx="12"/>' };
+const FACE = '<g transform="translate(0 6)"><circle cx="76" cy="92" r="8"/><circle cx="124" cy="92" r="8"/><path d="M78 112Q100 136 122 112" fill="none" stroke="#3b3355" stroke-width="7" stroke-linecap="round"/></g>';
+
+const $ = id => document.getElementById(id);
+const rnd = (a, b) => a + Math.random() * (b - a);
+const pick = a => a[Math.floor(Math.random() * a.length)];
+const stage = $('stage'), start = $('start');
+let playing = false, items = [];
+
+// A shuffled bag: everything in it shows once before anything repeats.
+function bag(list) { let b = []; return () => { if (!b.length) b = [...list].sort(() => Math.random() - .5); return b.pop(); }; }
+const next = { emoji: bag(EMOJI), letter: bag([...'ABCDEFGHIJKLMNOPQRSTUVWXYZ']), shape: bag(Object.keys(SHAPES)), color: bag(Object.keys(COLORS)) };
+const nextPaint = bag(Object.keys(COLORS).filter(c => c !== 'brown'));
+let recent = [];
+function nextType() {
+  const on = ['emoji', 'emoji', 'letter', 'shape', 'color'].filter(k => $(k).checked);
+  let t; do t = pick(on); while (recent[0] === t && recent[1] === t && new Set(on).size > 1);
+  recent = [t, recent[0]]; return t;
+}
+
+// ---------- pictures ----------
+const svg = inner => `<svg viewBox="0 0 200 200">${inner}</svg>`;
+function splat(color) {
+  const n = 11, p = []; let drops = '';
+  for (let i = 0; i < n * 2; i++) {
+    const a = i / (n * 2) * Math.PI * 2, r = i % 2 ? rnd(48, 58) : rnd(70, 94);
+    p.push([100 + Math.cos(a) * r, 100 + Math.sin(a) * r]);
+  }
+  const mid = (a, b) => [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2].map(v => v.toFixed(1)).join(' ');
+  let d = 'M' + mid(p[p.length - 1], p[0]);
+  p.forEach((q, i) => d += `Q${q[0].toFixed(1)} ${q[1].toFixed(1)} ${mid(q, p[(i + 1) % p.length])}`);
+  for (let i = 0; i < 5; i++) { const a = rnd(0, 6.28), r = rnd(88, 100); drops += `<circle cx="${100 + Math.cos(a) * r}" cy="${100 + Math.sin(a) * r}" r="${rnd(4, 10)}"/>`; }
+  return svg(`<g fill="${color}" stroke="#fff" stroke-width="4"><path d="${d}Z"/>${drops}</g>`);
+}
+function make(type) {
+  const name = next[type](), color = COLORS[nextPaint()][0];
+  if (type === 'emoji') return { say: name, html: `<img src="assets/emoji/${name}.svg" alt="" draggable="false">` };
+  if (type === 'letter') return { say: 'letter-' + name.toLowerCase(), html: svg(`<text class="letter" x="100" y="163" text-anchor="middle" fill="${color}">${name}</text>`) };
+  if (type === 'shape') return { say: name, html: svg(`<g fill="${color}" stroke="#fff" stroke-width="8" stroke-linejoin="round">${SHAPES[name]}</g>${Math.random() < .6 ? `<g fill="#3b3355">${FACE}</g>` : ''}`) };
+  tint(COLORS[name][1]);
+  return { say: name, html: splat(COLORS[name][0]) };
+}
+let lastTint = 0;
+function tint(c) { // slow and rate-limited, so mashing never makes the background flash
+  const now = performance.now(); if (now - lastTint < 2500) return;
+  lastTint = now; document.body.style.backgroundColor = c;
+}
+
+// ---------- sound ----------
+let ac, out, pops = [], voices = {}, speaking = false, waiting = null, lastPop = 0;
+const bytes = b64 => Uint8Array.from(atob(b64), c => c.charCodeAt(0)).buffer;
+async function initAudio() {
+  if (ac) return ac.resume();
+  if (!window.SOUNDS || !window.AudioContext) return;
+  try { navigator.audioSession.type = 'playback'; } catch {} // iPhone: play even with the silent switch on
+  ac = new AudioContext();
+  const limit = ac.createDynamicsCompressor(); limit.threshold.value = -18; limit.ratio.value = 12;
+  out = ac.createGain(); out.gain.value = .8; out.connect(limit).connect(ac.destination);
+  await Promise.all([
+    ...SOUNDS.pops.map((b, i) => ac.decodeAudioData(bytes(b)).then(x => pops[i] = x)),
+    ...Object.entries(SOUNDS.voice).map(([k, b]) => ac.decodeAudioData(bytes(b)).then(x => voices[k] = x))]);
+}
+function sound(buffer, vol, rate = 1) {
+  const s = ac.createBufferSource(), g = ac.createGain();
+  s.buffer = buffer; s.playbackRate.value = rate; g.gain.value = vol; s.connect(g).connect(out); s.start(); return s;
+}
+const NOTES = [261.6, 293.7, 329.6, 392, 440, 523.3, 587.3, 659.3]; // pentatonic: any mix sounds nice
+function popSound() {
+  const now = performance.now(), p = pick(pops);
+  if (!$('sound').checked || !ac || !p || now - lastPop < 60) return;
+  lastPop = now; sound(p, .5, rnd(.85, 1.2));
+  const o = ac.createOscillator(), g = ac.createGain(), t = ac.currentTime;
+  o.type = 'triangle'; o.frequency.value = pick(NOTES);
+  g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(.13, t + .015); g.gain.exponentialRampToValueAtTime(.001, t + .5);
+  o.connect(g).connect(out); o.start(t); o.stop(t + .55);
+}
+// Finish the current word, then say only the newest one, so words never pile up.
+function say(name) {
+  if (!$('voice').checked || !ac || !voices[name]) return;
+  if (speaking) { waiting = { name, at: performance.now() }; return; }
+  speaking = true;
+  sound(voices[name], 1).onended = () => setTimeout(() => { // a short breath between words
+    speaking = false; const w = waiting; waiting = null;
+    if (playing && w && performance.now() - w.at < 2000) say(w.name);
+  }, 500);
+}
+
+// ---------- smash! ----------
+function freeSpot(size) { // the roomiest of a few random spots
+  const m = size * .56; let best, bestD = -1;
+  for (let i = 0; i < 8; i++) {
+    const x = rnd(m, innerWidth - m), y = rnd(m, innerHeight - m);
+    const d = Math.min(1e6, ...items.map(o => Math.hypot(o.x - x, o.y - y)));
+    if (d > bestD) { bestD = d; best = { x, y }; }
+  }
+  return best;
+}
+function remove(it) {
+  const i = items.indexOf(it); if (i < 0) return;
+  items.splice(i, 1); clearTimeout(it.timer); it.el.classList.add('bye'); setTimeout(() => it.el.remove(), 450);
+}
+let lastConfetti = 0;
+function smash() {
+  const size = Math.min(innerWidth, innerHeight) * rnd(.18, .25), { x, y } = freeSpot(size), { say: word, html } = make(nextType());
+  while (items.length >= MAX_ITEMS) remove(items[0]);
+  const el = document.createElement('div');
+  el.className = 'item'; el.style.cssText = `left:${x}px;top:${y}px;--s:${size}px`;
+  el.innerHTML = `<div class="pop"><div class="move ${pick(['wiggle', 'float', 'swell', 'spin'])}">${html}</div></div>`;
+  stage.append(el);
+  const it = { el, x, y }; it.timer = setTimeout(remove, LIFE_MS, it); items.push(it);
+  popSound(); say(word);
+  const now = performance.now();
+  if (window.confetti && now - lastConfetti > 150) {
+    lastConfetti = now;
+    confetti({ particleCount: 22, spread: 360, startVelocity: 17, gravity: .7, ticks: 70, scalar: 1.2, origin: { x: x / innerWidth, y: y / innerHeight },
+      colors: Object.values(COLORS).map(c => c[0]), disableForReducedMotion: true, zIndex: 100 });
+  }
+}
+
+// ---------- start, stop, keys ----------
+async function play() {
+  if (playing) return;
+  playing = true; start.hidden = true; document.activeElement.blur();
+  initAudio().catch(() => {});
+  try { await document.documentElement.requestFullscreen({ navigationUI: 'hide' }); await navigator.keyboard?.lock?.(); } catch {}
+}
+function stop() {
+  if (!playing) return;
+  playing = false; waiting = null; clearTimeout(escTimer); escTimer = 0;
+  [...items].forEach(remove); document.body.style.backgroundColor = ''; start.hidden = false;
+  navigator.keyboard?.unlock?.();
+  if (document.fullscreenElement) document.exitFullscreen().catch(() => {});
+}
+let escTimer = 0;
+$('play').onclick = play;
+addEventListener('keydown', e => {
+  if (!playing) return;
+  e.preventDefault();
+  if (e.repeat) return; // holding a key counts once
+  if (e.key === 'Escape') { clearTimeout(escTimer); escTimer = setTimeout(stop, 2000); }
+  smash();
+}, true);
+addEventListener('keyup', e => { if (playing) e.preventDefault(); if (e.key === 'Escape') { clearTimeout(escTimer); escTimer = 0; } }, true);
+addEventListener('blur', () => { clearTimeout(escTimer); escTimer = 0; });
+let corner = null, cornerTimer = 0; // parent exit for phones: hold the top-left corner for 2 seconds
+const letGo = e => { if (corner === e.pointerId) { corner = null; clearTimeout(cornerTimer); } };
+addEventListener('pointerdown', e => {
+  if (!playing) return;
+  e.preventDefault();
+  if (ac && ac.state !== 'running') ac.resume();
+  if (e.clientX < 90 && e.clientY < 90 && corner === null) { corner = e.pointerId; cornerTimer = setTimeout(() => { corner = null; stop(); }, 2000); }
+  smash();
+});
+addEventListener('pointerup', letGo); addEventListener('pointercancel', letGo);
+addEventListener('pointermove', e => { if (e.clientX > 110 || e.clientY > 110) letGo(e); });
+for (const type of ['touchstart', 'touchmove', 'gesturestart', 'dblclick']) // no zooming, scrolling or text selection
+  addEventListener(type, e => { if (playing && e.cancelable) e.preventDefault(); }, { passive: false });
+addEventListener('contextmenu', e => { if (playing) e.preventDefault(); });
+addEventListener('wheel', e => { if (playing) e.preventDefault(); }, { passive: false });
+addEventListener('beforeunload', e => { if (playing) e.preventDefault(); });
+document.addEventListener('fullscreenchange', () => { if (!document.fullscreenElement) stop(); });
+const KINDS = ['letter', 'shape', 'color', 'emoji'];
+function keepOne() { // the last kind left on can't be switched off
+  const on = KINDS.filter(k => $(k).checked);
+  if (!on.length) on.push('emoji'), $('emoji').checked = true;
+  KINDS.forEach(k => $(k).disabled = on.length === 1 && on[0] === k);
+}
+for (const id of ['voice', 'sound', ...KINDS]) {
+  try { $(id).checked = localStorage.getItem('bs-' + id) !== 'off'; } catch {}
+  $(id).onchange = () => { try { localStorage.setItem('bs-' + id, $(id).checked ? 'on' : 'off'); } catch {} keepOne(); };
+}
+keepOne();
+if (matchMedia('(pointer: coarse)').matches) $('help').innerHTML = 'Grown-ups: to leave the game, hold the <b>top-left corner</b> for two seconds.<br>To keep little fingers in the game, turn on Guided Access (iPhone) or app pinning (Android).';
+else if (!navigator.keyboard?.lock) $('help').innerHTML += '<br>For the best protection against accidental exits, open this in Chrome or Edge.';
+const preload = EMOJI.map(n => Object.assign(new Image(), { src: `assets/emoji/${n}.svg` }));
+</script>
+</body>
+</html>

@@ -1,0 +1,8 @@
+Baby Smash uses these free assets. License texts are in assets/licenses.
+
+Emoji pictures  Fluent Emoji, Microsoft (MIT)  https://github.com/microsoft/fluentui-emoji
+Letter font     Fredoka, The Fredoka Project Authors (SIL Open Font License 1.1)  https://github.com/google/fonts/tree/main/ofl/fredoka
+Confetti        canvas-confetti, Kiril Vatev (ISC)  https://github.com/catdad/canvas-confetti
+Pop sounds      "Pop sounds" by cogitollc (CC0)  https://opengameart.org/content/pop-sounds
+Pop sounds      "Pop sounds" by EZduzziteh (CC0)  https://opengameart.org/content/pop-sounds-0
+Voice           Computer-generated with Kokoro-82M by hexgrad (Apache 2.0)  https://huggingface.co/hexgrad/Kokoro-82M

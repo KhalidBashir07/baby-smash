@@ -1,0 +1,46 @@
+<!DOCTYPE html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Baby Smash voice check</title>
+<link rel="stylesheet" href="assets/font.css">
+<style>
+body { margin: 0 auto; padding: 24px; max-width: 900px; background: #fff6e0; color: #3b3355; font: 18px/1.45 Fredoka, sans-serif; }
+h1 { margin: 0; } button { font: inherit; color: inherit; border: 0; cursor: pointer; }
+#all { background: #c92f5c; color: #fff; font-weight: 600; padding: 10px 24px; border-radius: 99px; }
+#list { display: grid; grid-template-columns: repeat(auto-fill, minmax(190px, 1fr)); gap: 8px; margin: 20px 0; }
+.row { display: flex; background: #fff; border-radius: 12px; overflow: hidden; }
+.row button { background: none; padding: 10px 12px; } .say { flex: 1; text-align: left; }
+.now { background: #ffe08a; } .bad { background: #ffc9d6; }
+#out { background: #fff; padding: 14px; border-radius: 12px; user-select: all; }
+</style>
+<h1>Voice check</h1>
+<p>Click a word to hear it. If it sounds wrong, click <b>Unclear</b> next to it. The marked words are listed at the bottom.</p>
+<button id="all">Play all</button>
+<div id="list"></div>
+<p>Unclear words:</p>
+<div id="out">none</div>
+<script src="assets/sounds.js"></script>
+<script>
+const audio = new Audio(), rows = {}, bad = new Set(), names = Object.keys(SOUNDS.voice);
+let queue = [];
+const label = n => n.startsWith('letter-') ? n.slice(7).toUpperCase() : n.replace(/-/g, ' ');
+function say(n) {
+  document.querySelector('.now')?.classList.remove('now');
+  rows[n].classList.add('now'); audio.src = 'data:audio/mpeg;base64,' + SOUNDS.voice[n]; audio.play();
+}
+audio.onended = () => setTimeout(() => { if (queue.length) say(queue.shift()); else document.getElementById('all').textContent = 'Play all'; }, 500);
+for (const n of names) {
+  const row = rows[n] = document.createElement('div'); row.className = 'row';
+  row.innerHTML = `<button class="say">${label(n)}</button><button class="flag" aria-pressed="false" aria-label="Mark ${label(n)} as unclear">Unclear</button>`;
+  row.children[0].onclick = () => say(n);
+  row.children[1].onclick = e => { bad.has(n) ? bad.delete(n) : bad.add(n); row.classList.toggle('bad', bad.has(n)); e.target.setAttribute('aria-pressed', bad.has(n));
+    document.getElementById('out').textContent = [...bad].map(label).join(', ') || 'none'; };
+  document.getElementById('list').append(row);
+}
+document.getElementById('all').onclick = e => {
+  if (queue.length) { queue = []; audio.pause(); e.target.textContent = 'Play all'; return; }
+  queue = [...names]; e.target.textContent = 'Stop'; say(queue.shift());
+};
+</script>
+</html>
