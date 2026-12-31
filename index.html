@@ -317,7 +317,7 @@ for (const id of ['voice', 'sound', ...KINDS]) {
   $(id).onchange = () => { try { localStorage.setItem('bs-' + id, $(id).checked ? 'on' : 'off'); } catch {} keepOne(); };
 }
 keepOne();
-if (matchMedia('(pointer: coarse)').matches) $('help').innerHTML = 'Grown-ups: to leave the game, hold the <b>top-left corner</b> for two seconds.<br>To keep little fingers in the game, turn on Guided Access (iPhone) or app pinning (Android).';
+if (matchMedia('(pointer: coarse)').matches || /Android/.test(navigator.userAgent)) $('help').innerHTML = 'Grown-ups: to leave the game, hold the <b>top-left corner</b> for two seconds.<br>To keep little fingers in the game, turn on Guided Access (iPhone) or app pinning (Android).';
 else if (!navigator.keyboard?.lock) $('help').innerHTML += '<br>For the best protection against accidental exits, open this in Chrome or Edge.';
 const preload = EMOJI.map(n => Object.assign(new Image(), { src: `assets/emoji/${n}.svg` }));
 </script>
