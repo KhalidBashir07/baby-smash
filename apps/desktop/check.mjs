@@ -20,11 +20,12 @@ for (const k of [['a', 'KeyA', 65], ['F5', 'F5', 116], ['Tab', 'Tab', 9], [' ', 
 check('every key pops something', await ev('playing && items.length') === 4);
 check('all pictures load', await ev("Promise.all(EMOJI.map(n=>new Promise(r=>{const i=new Image;i.onload=()=>r(1);i.onerror=()=>r(0);i.src='assets/emoji/'+n+'.svg'}))).then(a=>a.every(Boolean))"));
 check('words are spoken', await ev('Object.keys(voices).length') > 0);
-check('every word can be unpacked', await ev("Promise.all(Object.values(SOUNDS.voice).map(b=>ac.decodeAudioData(bytes(b)).then(x=>x.duration>.3))).then(a=>a.every(Boolean))"));
+check('every word and animal sound can be unpacked', await ev("Promise.all([...Object.values(SOUNDS.voice), ...Object.values(SOUNDS.animal)].map(b=>ac.decodeAudioData(bytes(b)).then(x=>x.duration>.3))).then(a=>a.every(Boolean))"));
 await key('keyDown', 'Escape', 'Escape', 27); await sleep(200); await key('keyUp', 'Escape', 'Escape', 27); await sleep(1000);
 check('a quick Esc keeps playing', await ev('playing && !!document.fullscreenElement'));
 writeFileSync('check.png', Buffer.from((await send('Page.captureScreenshot')).data, 'base64'));
 await key('keyDown', 'Escape', 'Escape', 27); await sleep(2300); await key('keyUp', 'Escape', 'Escape', 27); await sleep(1200);
 check('holding Esc returns to the first page', await ev('!playing && !start.hidden && !document.fullscreenElement'));
+check('numbers 1 to 10 have the right things to count', await ev("NUMBERS.every((w,i)=>numberPicture(i+1,'#000').split('<image').length===i+2)"));
 check('no errors', !errors.length, errors.join(' | '));
 process.exit(fail ? 1 : 0);

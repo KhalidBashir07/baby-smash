@@ -1,6 +1,6 @@
 # Baby Smash
 
-A simple full-screen game for ages 0 to 5. Any key, click or tap pops up a random letter, shape, color or emoji, and a voice says its name. There is no score and no way to lose.
+A simple full-screen game for ages 0 to 5. Any key, click or tap pops up a random letter, number, shape, color or emoji, and a voice says its name. Numbers come with that many things to count, 14 animals make their own sound, and there is a small celebration about every 25 hits. There is no score and no way to lose.
 
 **Play it:** https://khalidbashir07.github.io/baby-smash/
 
@@ -18,7 +18,7 @@ On an iPhone or iPad, use the web page above.
 
 ## For grown-ups
 
-- On the first page, choose what pops up and turn the voice or pop sounds on or off.
+- On the first page, choose what pops up, what you hear, and how long things stay on screen.
 - **To leave the game:** hold Esc for two seconds, or on a phone hold the top-left corner for two seconds.
 - A web page can't fully lock a device. On a phone, use Guided Access (iPhone) or app pinning (Android).
 - On a computer, Chrome and Edge give the best protection against accidental exits.
@@ -29,7 +29,7 @@ Download the files and open `index.html`. There is nothing to install, and it wo
 
 The app projects are in `apps`. The Windows and Mac apps are built on GitHub (Actions, "Build Windows and Mac apps"); the Android app is built with `apps/android/build.ps1`. All of them pack the same game files.
 
-`voice-check.html` plays every spoken word, for checking that they sound right.
+`voice-check.html` plays every spoken word and animal sound, for checking that they sound right.
 
 ## Credits
 

@@ -22,12 +22,14 @@ h1 { margin: 0; } button { font: inherit; color: inherit; border: 0; cursor: poi
 <div id="out">none</div>
 <script src="assets/sounds.js"></script>
 <script>
-const audio = new Audio(), rows = {}, bad = new Set(), names = Object.keys(SOUNDS.voice);
+const audio = new Audio(), rows = {}, bad = new Set(), clips = { ...SOUNDS.voice };
+for (const n in SOUNDS.animal) clips[n + '-sound'] = SOUNDS.animal[n]; // the real animal recordings, last in the list
+const names = Object.keys(clips);
 let queue = [];
 const label = n => n.startsWith('letter-') ? n.slice(7).toUpperCase() : n.replace(/-/g, ' ');
 function say(n) {
   document.querySelector('.now')?.classList.remove('now');
-  rows[n].classList.add('now'); audio.src = 'data:audio/mpeg;base64,' + SOUNDS.voice[n]; audio.play();
+  rows[n].classList.add('now'); audio.src = 'data:audio/mpeg;base64,' + clips[n]; audio.play();
 }
 audio.onended = () => setTimeout(() => { if (queue.length) say(queue.shift()); else document.getElementById('all').textContent = 'Play all'; }, 500);
 for (const n of names) {

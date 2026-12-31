@@ -5,4 +5,9 @@ Letter font     Fredoka, The Fredoka Project Authors (SIL Open Font License 1.1)
 Confetti        canvas-confetti, Kiril Vatev (ISC)  https://github.com/catdad/canvas-confetti
 Pop sounds      "Pop sounds" by cogitollc (CC0)  https://opengameart.org/content/pop-sounds
 Pop sounds      "Pop sounds" by EZduzziteh (CC0)  https://opengameart.org/content/pop-sounds-0
+Animal sounds   Chick, cow, dog, duck, goat, horse, owl, pig, rooster, sheep: Joseph Sardin, BigSoundBank (CC0)  https://bigsoundbank.com
+Animal sounds   Cat: "cat meow" by tuberatanka (CC0)  https://freesound.org/people/tuberatanka/sounds/110011/
+Animal sounds   Frog: "file0306_pond_frog_bird_3" by maphill (CC0)  https://freesound.org/people/maphill/sounds/187201/
+Animal sounds   Lion: "Lion raring-sound1TamilNadu178" by த*உழவன் (public domain)  https://commons.wikimedia.org/wiki/File:Lion_raring-sound1TamilNadu178.ogg
+Animal sounds   Bee: "Bee Buzzing Sound" by Spanac, Free Sounds Library (CC BY 3.0, https://creativecommons.org/licenses/by/3.0/; shortened, volume changed)  https://www.freesoundslibrary.com/bee-buzzing-sound/
 Voice           Computer-generated with Kokoro-82M by hexgrad (Apache 2.0)  https://huggingface.co/hexgrad/Kokoro-82M

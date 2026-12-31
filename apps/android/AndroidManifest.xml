@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!-- No permissions at all: the app has no internet access. -->
 <manifest xmlns:android="http://schemas.android.com/apk/res/android" package="io.github.khalidbashir07.babysmash"
-  android:versionCode="1" android:versionName="1.0.0">
+  android:versionCode="2" android:versionName="1.1.0">
   <uses-sdk android:minSdkVersion="24" android:targetSdkVersion="34"/>
   <uses-feature android:name="android.hardware.touchscreen" android:required="false"/>
   <application android:label="Baby Smash" android:icon="@mipmap/icon" android:allowBackup="false" android:theme="@style/App">
