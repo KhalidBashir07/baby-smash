@@ -4,6 +4,18 @@ A simple full-screen game for ages 0 to 5. Any key, click or tap pops up a rando
 
 **Play it:** https://khalidbashir07.github.io/baby-smash/
 
+## Download the app
+
+The apps work without internet. They are free and not signed with a paid certificate, so each system asks you to confirm the first time.
+
+| | Download | First time you open it |
+|---|---|---|
+| Windows 10 or 11 | [Baby-Smash-Windows.exe](https://github.com/KhalidBashir07/baby-smash/releases/latest/download/Baby-Smash-Windows.exe) | Double-click it; there is nothing to install. If Windows says "Windows protected your PC", choose **More info**, then **Run anyway**. |
+| Mac (Intel and Apple chips) | [Baby-Smash-Mac.dmg](https://github.com/KhalidBashir07/baby-smash/releases/latest/download/Baby-Smash-Mac.dmg) | Open it and drag Baby Smash to Applications. If the Mac blocks it, go to **System Settings > Privacy & Security** and choose **Open Anyway**. |
+| Android 7 or newer | [Baby-Smash-Android.apk](https://github.com/KhalidBashir07/baby-smash/releases/latest/download/Baby-Smash-Android.apk) | Open the file on the phone and allow your browser to install apps when asked. |
+
+On an iPhone or iPad, use the web page above.
+
 ## For grown-ups
 
 - On the first page, choose what pops up and turn the voice or pop sounds on or off.
@@ -14,6 +26,8 @@ A simple full-screen game for ages 0 to 5. Any key, click or tap pops up a rando
 ## Run it yourself
 
 Download the files and open `index.html`. There is nothing to install, and it works offline.
+
+The app projects are in `apps`. The Windows and Mac apps are built on GitHub (Actions, "Build Windows and Mac apps"); the Android app is built with `apps/android/build.ps1`. All of them pack the same game files.
 
 `voice-check.html` plays every spoken word, for checking that they sound right.
 

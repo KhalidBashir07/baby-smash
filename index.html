@@ -12,7 +12,7 @@
 html, body { margin: 0; height: 100%; overflow: hidden; touch-action: none; overscroll-behavior: none;
   user-select: none; -webkit-user-select: none; font-family: Fredoka, "Segoe UI", sans-serif; color: #3b3355; }
 body { background: #fff6e0; transition: background-color 2s ease; }
-#stage { position: fixed; inset: 0; overflow: hidden; }
+#stage { position: fixed; top: 0; left: 0; width: 100%; height: 100%; overflow: hidden; }
 
 .item { position: absolute; width: var(--s); height: var(--s); margin: calc(var(--s) / -2) 0 0 calc(var(--s) / -2); pointer-events: none; }
 .pop { width: 100%; height: 100%; animation: pop .6s cubic-bezier(.3, 1.5, .5, 1) both; }
@@ -31,7 +31,7 @@ body { background: #fff6e0; transition: background-color 2s ease; }
 @keyframes spin { to { transform: rotate(360deg); } }
 @media (prefers-reduced-motion: reduce) { .move { animation: none !important; } }
 
-#start { position: fixed; inset: 0; z-index: 200; display: flex; flex-direction: column; align-items: center; overflow: auto; touch-action: pan-y;
+#start { position: fixed; top: 0; left: 0; width: 100%; height: 100%; z-index: 200; display: flex; flex-direction: column; align-items: center; overflow: auto; touch-action: pan-y;
   gap: clamp(10px, 3vh, 28px); padding: 20px; text-align: center; background: #fff6e0; }
 #start[hidden] { display: none; }
 h1 { margin: auto 0 0; font-size: clamp(48px, 11vmin, 120px); font-weight: 700; line-height: 1; }
@@ -203,9 +203,7 @@ async function initAudio() {
   ac = new AudioContext();
   const limit = ac.createDynamicsCompressor(); limit.threshold.value = -18; limit.ratio.value = 12;
   out = ac.createGain(); out.gain.value = .8; out.connect(limit).connect(ac.destination);
-  await Promise.all([
-    ...SOUNDS.pops.map((b, i) => ac.decodeAudioData(bytes(b)).then(x => pops[i] = x)),
-    ...Object.entries(SOUNDS.voice).map(([k, b]) => ac.decodeAudioData(bytes(b)).then(x => voices[k] = x))]);
+  await Promise.all(SOUNDS.pops.map((b, i) => ac.decodeAudioData(bytes(b)).then(x => pops[i] = x)));
 }
 function sound(buffer, vol, rate = 1) {
   const s = ac.createBufferSource(), g = ac.createGain();
@@ -222,14 +220,16 @@ function popSound() {
   o.connect(g).connect(out); o.start(t); o.stop(t + .55);
 }
 // Finish the current word, then say only the newest one, so words never pile up.
-function say(name) {
-  if (!$('voice').checked || !ac || !voices[name]) return;
+// Each word is unpacked the first time it is needed: unpacking all of them at once freezes slow phones.
+async function say(name) {
+  if (!$('voice').checked || !ac || !SOUNDS.voice[name]) return;
   if (speaking) { waiting = { name, at: performance.now() }; return; }
   speaking = true;
-  sound(voices[name], 1).onended = () => setTimeout(() => { // a short breath between words
+  const done = () => setTimeout(() => { // a short breath between words
     speaking = false; const w = waiting; waiting = null;
     if (playing && w && performance.now() - w.at < 2000) say(w.name);
   }, 500);
+  try { voices[name] = voices[name] || await ac.decodeAudioData(bytes(SOUNDS.voice[name])); sound(voices[name], 1).onended = done; } catch { done(); }
 }
 
 // ---------- smash! ----------

@@ -14,11 +14,13 @@ await send('Runtime.enable'); await sleep(1500);
 const [x, y] = await ev("(()=>{const r=$('play').getBoundingClientRect();return [r.x+r.width/2,r.y+r.height/2]})()");
 for (const type of ['mousePressed', 'mouseReleased']) await send('Input.dispatchMouseEvent', { type, x, y, button: 'left', clickCount: 1 });
 await sleep(4000);
-const s = await ev("({playing, full: !!document.fullscreenElement, sound: ac?.state, words: Object.keys(voices).length, clips: Object.keys(SOUNDS.voice).length, size: innerWidth + 'x' + innerHeight, screen: screen.width + 'x' + screen.height})");
-check('Play starts full screen with all words', s.playing && s.full && s.words === s.clips && s.words > 200, JSON.stringify(s));
+const s = await ev("({playing, full: !!document.fullscreenElement, sound: ac?.state, pops: pops.length, words: Object.keys(SOUNDS.voice).length, size: innerWidth + 'x' + innerHeight, screen: screen.width + 'x' + screen.height})");
+check('Play starts full screen with all words', s.playing && s.full && s.sound === 'running' && s.pops > 10 && s.words > 200, JSON.stringify(s));
 for (const k of [['a', 'KeyA', 65], ['F5', 'F5', 116], ['Tab', 'Tab', 9], [' ', 'Space', 32]]) { await key('keyDown', ...k); await key('keyUp', ...k); }
 check('every key pops something', await ev('playing && items.length') === 4);
 check('all pictures load', await ev("Promise.all(EMOJI.map(n=>new Promise(r=>{const i=new Image;i.onload=()=>r(1);i.onerror=()=>r(0);i.src='assets/emoji/'+n+'.svg'}))).then(a=>a.every(Boolean))"));
+check('words are spoken', await ev('Object.keys(voices).length') > 0);
+check('every word can be unpacked', await ev("Promise.all(Object.values(SOUNDS.voice).map(b=>ac.decodeAudioData(bytes(b)).then(x=>x.duration>.3))).then(a=>a.every(Boolean))"));
 await key('keyDown', 'Escape', 'Escape', 27); await sleep(200); await key('keyUp', 'Escape', 'Escape', 27); await sleep(1000);
 check('a quick Esc keeps playing', await ev('playing && !!document.fullscreenElement'));
 writeFileSync('check.png', Buffer.from((await send('Page.captureScreenshot')).data, 'base64'));
