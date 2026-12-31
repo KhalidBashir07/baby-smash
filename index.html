@@ -31,10 +31,10 @@ body { background: #fff6e0; transition: background-color 2s ease; }
 @keyframes spin { to { transform: rotate(360deg); } }
 @media (prefers-reduced-motion: reduce) { .move { animation: none !important; } }
 
-#start { position: fixed; inset: 0; z-index: 200; display: flex; flex-direction: column; align-items: center; justify-content: center; justify-content: safe center; overflow: auto; touch-action: pan-y;
+#start { position: fixed; inset: 0; z-index: 200; display: flex; flex-direction: column; align-items: center; overflow: auto; touch-action: pan-y;
   gap: clamp(10px, 3vh, 28px); padding: 20px; text-align: center; background: #fff6e0; }
 #start[hidden] { display: none; }
-h1 { margin: 0; font-size: clamp(48px, 11vmin, 120px); font-weight: 700; line-height: 1; }
+h1 { margin: auto 0 0; font-size: clamp(48px, 11vmin, 120px); font-weight: 700; line-height: 1; }
 #play { font: 600 clamp(32px, 6vmin, 56px) Fredoka, sans-serif; padding: .35em 1.5em .4em; border: 0; border-radius: 99px;
   color: #fff; background: #c92f5c; cursor: pointer; }
 #play:hover { background: #ad2049; }
@@ -46,7 +46,7 @@ fieldset.opts { border: 0; margin: 0; padding: 0; }
 .opts label:has(:disabled) { cursor: default; }
 .opts input { width: 22px; height: 22px; accent-color: #c92f5c; }
 :focus-visible { outline: 4px solid #3b3355; outline-offset: 3px; }
-#help { margin: 0; font-size: 18px; line-height: 1.45; max-width: 34em; }
+#help { margin: 0 0 auto; font-size: 18px; line-height: 1.45; max-width: 34em; }
 </style>
 </head>
 <body>
