@@ -1,0 +1,32 @@
+{
+  "name": "baby-smash",
+  "productName": "Baby Smash",
+  "version": "1.0.0",
+  "description": "A simple full-screen game for ages 0 to 5",
+  "author": "KhalidBashir07",
+  "private": true,
+  "main": "main.js",
+  "scripts": {
+    "start": "node copy-game.js && electron .",
+    "windows": "node copy-game.js && electron-builder --win --publish never",
+    "mac": "node copy-game.js && electron-builder --mac --publish never"
+  },
+  "devDependencies": {
+    "electron": "45.8.3",
+    "electron-builder": "26.18.0"
+  },
+  "build": {
+    "appId": "io.github.khalidbashir07.babysmash",
+    "files": ["main.js", "game/**/*", "build/icon.png"],
+    "electronLanguages": ["en", "en-US"],
+    "win": { "target": [{ "target": "portable", "arch": ["x64"] }] },
+    "portable": { "artifactName": "Baby-Smash-Windows.exe" },
+    "mac": {
+      "target": [{ "target": "dmg", "arch": ["universal"] }],
+      "category": "public.app-category.kids-games",
+      "identity": "-",
+      "hardenedRuntime": false,
+      "artifactName": "Baby-Smash-Mac.dmg"
+    }
+  }
+}

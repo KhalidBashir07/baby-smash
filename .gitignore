@@ -1,0 +1,9 @@
+node_modules/
+apps/desktop/dist/
+apps/desktop/game/
+apps/desktop/check.png
+apps/android/build/
+*.jks
+password.txt
+voice-samples/
+.claude/
